@@ -1,18 +1,27 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { UsersService } from './users.service';
+import { RolesService } from '../roles/roles.service';
 
 describe('UsersService', () => {
-  let service: UsersService;
+        let service: UsersService;
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      providers: [UsersService],
-    }).compile();
+        // Mock del servicio de roles
+        const mockRolesService = {
+                findByName: jest.fn(),
+        };
 
-    service = module.get<UsersService>(UsersService);
-  });
+        beforeEach(async () => {
+                const module: TestingModule = await Test.createTestingModule({
+                        providers: [
+                                UsersService,
+                                { provide: RolesService, useValue: mockRolesService },
+                        ],
+                }).compile();
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
+                service = module.get<UsersService>(UsersService);
+        });
+
+        it('should be defined', () => {
+                expect(service).toBeDefined();
+        });
 });
