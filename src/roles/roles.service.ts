@@ -6,6 +6,7 @@ import { UpdateRoleDto } from './dto/update-role.dto';
 import { Role } from './entities/role.entity';
 import { RolePermission } from 'src/role-permission/entities/role-permission.entity';
 import { RolePermissionService } from 'src/role-permission/role-permission.service';
+import { Permission } from 'src/permissions/entities/permission.entity';
 
 @Injectable()
 export class RolesService {
@@ -50,5 +51,9 @@ export class RolesService {
 
     async addPermission(roleId: number, permissionId: number): Promise<RolePermission | null>{
       return await this.rolePermissionService.assign(roleId, permissionId);
+    }
+
+    async getPermissions(roleId: number): Promise<Permission[]> {
+      return this.rolePermissionService.findPermissionsByRoleId(roleId);
     }
 }

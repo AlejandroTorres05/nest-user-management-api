@@ -4,6 +4,7 @@ import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
 import { RolePermission } from 'src/role-permission/entities/role-permission.entity';
 import { AddPermissionDto } from './dto/add-permission.dto';
+import { Permission } from 'src/permissions/entities/permission.entity';
 
 @Controller('roles')
 export class RolesController {
@@ -40,5 +41,10 @@ export class RolesController {
     @Body() body: AddPermissionDto,
   ): Promise <RolePermission | null> {
     return this.rolesService.addPermission(roleId, body.permissionId);
+  }
+
+  @Get(':id/permissions')
+  async getPermissions(@Param('id', ParseIntPipe) id: number): Promise<Permission[]> {
+    return this.rolesService.getPermissions(id);
   }
 }
