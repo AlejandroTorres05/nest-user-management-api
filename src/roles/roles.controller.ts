@@ -1,7 +1,9 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, ParseIntPipe } from '@nestjs/common';
 import { RolesService } from './roles.service';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
+import { RolePermission } from 'src/role-permission/entities/role-permission.entity';
+import { AddPermissionDto } from './dto/add-permission.dto';
 
 @Controller('roles')
 export class RolesController {
@@ -30,5 +32,13 @@ export class RolesController {
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.rolesService.remove(+id);
+  }
+
+  @Post(':roleId/permissions')
+  asingPermission(
+    @Param('roleId', ParseIntPipe) roleId: number,
+    @Body() body: AddPermissionDto,
+  ): Promise <RolePermission | null> {
+    return this.rolesService.addPermission(roleId, body.permissionId);
   }
 }

@@ -4,12 +4,15 @@ import { Repository } from 'typeorm';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
 import { Role } from './entities/role.entity';
+import { RolePermission } from 'src/role-permission/entities/role-permission.entity';
+import { RolePermissionService } from 'src/role-permission/role-permission.service';
 
 @Injectable()
 export class RolesService {
     constructor(
         @InjectRepository(Role)
         private readonly roleRepository: Repository<Role>,
+        private rolePermissionService: RolePermissionService,
     ) {}
 
     async create(createRoleDto: CreateRoleDto): Promise<Role> {
@@ -43,5 +46,9 @@ export class RolesService {
 
     async findByName(name: string): Promise<Role | null> {
         return await this.roleRepository.findOneBy({ name });
+    }
+
+    async addPermission(roleId: number, permissionId: number): Promise<RolePermission | null>{
+      return await this.rolePermissionService.assign(roleId, permissionId);
     }
 }
