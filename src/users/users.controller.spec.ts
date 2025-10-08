@@ -1,26 +1,31 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
-import { RolesService } from '../roles/roles.service';
 
 describe('UsersController', () => {
         let controller: UsersController;
 
-        // Mock del servicio de roles
-        const mockRolesService = {
-                findByName: jest.fn(),
+        const mockUsersService = {
+                create: jest.fn(),
+                findAll: jest.fn(),
+                findOne: jest.fn(),
+                update: jest.fn(),
+                remove: jest.fn(),
         };
 
         beforeEach(async () => {
                 const module: TestingModule = await Test.createTestingModule({
                         controllers: [UsersController],
                         providers: [
-                                UsersService,
-                                { provide: RolesService, useValue: mockRolesService },
+                                { provide: UsersService, useValue: mockUsersService },
                         ],
                 }).compile();
 
                 controller = module.get<UsersController>(UsersController);
+        });
+
+        afterEach(() => {
+                jest.clearAllMocks();
         });
 
         it('should be defined', () => {

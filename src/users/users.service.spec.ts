@@ -1,19 +1,43 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { getRepositoryToken } from '@nestjs/typeorm';
 import { UsersService } from './users.service';
+import { User } from './entities/user.entity';
 import { RolesService } from '../roles/roles.service';
+import { CreateUserDto } from './dto/create-user.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
+
+const mockUserRepository = {
+        create: jest.fn(),
+        save: jest.fn(),
+        find: jest.fn(),
+        findOne: jest.fn(),
+        update: jest.fn(),
+        delete: jest.fn(),
+};
+
+const mockRolesService = {
+        findByName: jest.fn(),
+};
 
 describe('UsersService', () => {
         let service: UsersService;
 
-        // Mock del servicio de roles
-        const mockRolesService = {
-                findByName: jest.fn(),
+        const mockUser = {
+                id: 1,
+                name: 'John Doe',
+                email: 'john@example.com',
+                roleName: 'admin',
+                role: { id: 1, name: 'admin', description: 'Admin role' },
         };
 
         beforeEach(async () => {
                 const module: TestingModule = await Test.createTestingModule({
                         providers: [
                                 UsersService,
+                                {
+                                        provide: getRepositoryToken(User),
+                                        useValue: mockUserRepository,
+                                },
                                 { provide: RolesService, useValue: mockRolesService },
                         ],
                 }).compile();
@@ -21,7 +45,103 @@ describe('UsersService', () => {
                 service = module.get<UsersService>(UsersService);
         });
 
+        afterEach(() => {
+                jest.clearAllMocks();
+        });
+
         it('should be defined', () => {
                 expect(service).toBeDefined();
+        });
+
+        describe('create', () => {
+                it('should create a new user with role', async () => {
+                        const createUserDto: CreateUserDto = {
+                                name: 'John Doe',
+                                email: 'john@example.com',
+                                roleName: 'admin',
+                        };
+
+                        mockRolesService.findByName.mockResolvedValue(mockUser.role);
+                        mockUserRepository.create.mockReturnValue(mockUser);
+                        mockUserRepository.save.mockResolvedValue(mockUser);
+
+                        const result = await service.create(createUserDto);
+
+                        expect(mockRolesService.findByName).toHaveBeenCalledWith('admin');
+                        expect(mockUserRepository.create).toHaveBeenCalledWith({
+                                ...createUserDto,
+                                role: mockUser.role,
+                        });
+                        expect(result).toEqual(mockUser);
+                });
+
+                it('should throw error if role not found', async () => {
+                        const createUserDto: CreateUserDto = {
+                                name: 'John Doe',
+                                email: 'john@example.com',
+                                roleName: 'invalid',
+                        };
+
+                        mockRolesService.findByName.mockResolvedValue(null);
+
+                        await expect(service.create(createUserDto)).rejects.toThrow('Role not found');
+                });
+        });
+
+        describe('findAll', () => {
+                it('should return all users', async () => {
+                        const users = [mockUser];
+                        mockUserRepository.find.mockResolvedValue(users);
+
+                        const result = await service.findAll();
+
+                        expect(mockUserRepository.find).toHaveBeenCalled();
+                        expect(result).toEqual(users);
+                });
+        });
+
+        describe('findOne', () => {
+                it('should return a user by id', async () => {
+                        mockUserRepository.findOne.mockResolvedValue(mockUser);
+
+                        const result = await service.findOne(1);
+
+                        expect(mockUserRepository.findOne).toHaveBeenCalledWith({ where: { id: 1 } });
+                        expect(result).toEqual(mockUser);
+                });
+        });
+
+        describe('update', () => {
+                it('should update a user and return the updated entity', async () => {
+                        const updateUserDto: UpdateUserDto = { name: 'Jane Doe' };
+                        const updatedUser = { ...mockUser, ...updateUserDto };
+
+                        mockUserRepository.update.mockResolvedValue({ affected: 1 });
+                        mockUserRepository.findOne.mockResolvedValue(updatedUser);
+
+                        const result = await service.update(1, updateUserDto);
+
+                        expect(mockUserRepository.update).toHaveBeenCalledWith(1, updateUserDto);
+                        expect(result).toEqual(updatedUser);
+                });
+        });
+
+        describe('remove', () => {
+                it('should delete a user and return its id', async () => {
+                        mockUserRepository.delete.mockResolvedValue({ affected: 1 });
+
+                        const result = await service.remove(1);
+
+                        expect(mockUserRepository.delete).toHaveBeenCalledWith(1);
+                        expect(result).toEqual({ id: 1 });
+                });
+
+                it('should return null if user to delete is not found', async () => {
+                        mockUserRepository.delete.mockResolvedValue({ affected: 0 });
+
+                        const result = await service.remove(999);
+
+                        expect(result).toBeNull();
+                });
         });
 });
