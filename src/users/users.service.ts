@@ -47,4 +47,22 @@ export class UsersService {
         }
         return null;
     }
+
+    async assignRole (userId: number, roleId: number){
+        const user = await this.userRepository.findOne({where: {id: userId}});
+        if (!user) throw new Error('User not found');
+
+        const role = await this.rolesService.findOne(roleId);
+        if (!role) throw new Error('Role not found');
+
+        user.role = role;
+        return this.userRepository.save(user);
+    }
+
+    async getRoles (userId: number){
+        const user = await this.userRepository.findOne({where: {id: userId}});
+        if (!user) throw new Error('User not found');
+
+        return user.role;
+    }
 }

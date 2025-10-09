@@ -5,5 +5,5 @@ export class CreateUserDto {
         email: string;
         passwordHash: string;
         bio: string;
-        roleName: string; // Nuevo campo
+        roleName: string; 
 }
