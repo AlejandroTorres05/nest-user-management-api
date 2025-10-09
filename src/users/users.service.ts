@@ -5,6 +5,7 @@ import { User } from './entities/user.entity';
 import { RolesService } from '../roles/roles.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { GamesService } from 'src/games/games.service';
 
 @Injectable()
 export class UsersService {
@@ -12,6 +13,7 @@ export class UsersService {
         @InjectRepository(User)
         private readonly userRepository: Repository<User>,
         private rolesService: RolesService,
+        private gamesservice: GamesService,
     ) {}
 
     async create(createUserDto: CreateUserDto) {
@@ -64,5 +66,29 @@ export class UsersService {
         if (!user) throw new Error('User not found');
 
         return user.role;
+    }
+
+    async addGame (
+        userId: number, 
+        gameId: number
+    ): Promise<User> {
+        const user = await this.userRepository.findOne({
+            where: { id: userId },
+            relations: ['games'],
+        });
+        if (!user) throw new Error('User not found');
+
+        const game = await this.gamesservice.findOne(gameId);
+        if (!game) throw new Error('Game not found');
+
+        user.games.push(game);
+        return this.userRepository.save(user);
+    }
+
+    async getGames (userId: number) {
+        const user = await this.userRepository.findOne({where: {id: userId}, relations: ['games'],});
+        if (!user) throw new Error('User not found');
+
+        return user.games;
     }
 }

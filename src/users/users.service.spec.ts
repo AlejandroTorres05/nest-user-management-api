@@ -3,6 +3,7 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { UsersService } from './users.service';
 import { User } from './entities/user.entity';
 import { RolesService } from '../roles/roles.service';
+import { GamesService } from '../games/games.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 
@@ -17,6 +18,10 @@ const mockUserRepository = {
 
 const mockRolesService = {
         findByName: jest.fn(),
+        findOne: jest.fn(),
+};
+
+const mockGamesService = {
         findOne: jest.fn(),
 };
 
@@ -42,6 +47,7 @@ describe('UsersService', () => {
                                         useValue: mockUserRepository,
                                 },
                                 { provide: RolesService, useValue: mockRolesService },
+                                { provide: GamesService, useValue: mockGamesService },
                         ],
                 }).compile();
 
@@ -199,6 +205,89 @@ describe('UsersService', () => {
                         mockUserRepository.findOne.mockResolvedValue(null);
 
                         await expect(service.getRoles(999)).rejects.toThrow('User not found');
+                });
+        });
+
+        describe('addGame', () => {
+                it('should add a game to a user', async () => {
+                        const userId = 1;
+                        const gameId = 1;
+                        const mockGame = {
+                                id: 1,
+                                name: 'The Legend of Zelda',
+                                platform: 'Nintendo Switch',
+                                digital: true,
+                        };
+                        const mockUserWithGames = {
+                                ...mockUser,
+                                games: [],
+                        };
+                        const updatedUser = {
+                                ...mockUserWithGames,
+                                games: [mockGame],
+                        };
+
+                        mockUserRepository.findOne.mockResolvedValue(mockUserWithGames);
+                        mockGamesService.findOne.mockResolvedValue(mockGame);
+                        mockUserRepository.save.mockResolvedValue(updatedUser);
+
+                        const result = await service.addGame(userId, gameId);
+
+                        expect(mockUserRepository.findOne).toHaveBeenCalledWith({
+                                where: { id: userId },
+                                relations: ['games'],
+                        });
+                        expect(mockGamesService.findOne).toHaveBeenCalledWith(gameId);
+                        expect(mockUserRepository.save).toHaveBeenCalled();
+                        expect(result).toEqual(updatedUser);
+                });
+
+                it('should throw error if user not found', async () => {
+                        mockUserRepository.findOne.mockResolvedValue(null);
+
+                        await expect(service.addGame(999, 1)).rejects.toThrow('User not found');
+                });
+
+                it('should throw error if game not found', async () => {
+                        const mockUserWithGames = {
+                                ...mockUser,
+                                games: [],
+                        };
+                        mockUserRepository.findOne.mockResolvedValue(mockUserWithGames);
+                        mockGamesService.findOne.mockResolvedValue(null);
+
+                        await expect(service.addGame(1, 999)).rejects.toThrow('Game not found');
+                });
+        });
+
+        describe('getGames', () => {
+                it('should return the games of a user', async () => {
+                        const mockGame = {
+                                id: 1,
+                                name: 'The Legend of Zelda',
+                                platform: 'Nintendo Switch',
+                                digital: true,
+                        };
+                        const mockUserWithGames = {
+                                ...mockUser,
+                                games: [mockGame],
+                        };
+
+                        mockUserRepository.findOne.mockResolvedValue(mockUserWithGames);
+
+                        const result = await service.getGames(1);
+
+                        expect(mockUserRepository.findOne).toHaveBeenCalledWith({
+                                where: { id: 1 },
+                                relations: ['games'],
+                        });
+                        expect(result).toEqual([mockGame]);
+                });
+
+                it('should throw error if user not found', async () => {
+                        mockUserRepository.findOne.mockResolvedValue(null);
+
+                        await expect(service.getGames(999)).rejects.toThrow('User not found');
                 });
         });
 });

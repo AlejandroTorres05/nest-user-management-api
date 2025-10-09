@@ -21,7 +21,7 @@ export class Game {
     @Column()
     digital: boolean;
 
-    @ManyToOne(() => User, (user) => user.games, {eager: true})
+    @ManyToOne(() => User, (user) => user.games)
     @JoinColumn({name: 'user_id'})
     user: User;
 

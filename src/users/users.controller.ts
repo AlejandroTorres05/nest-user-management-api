@@ -45,5 +45,16 @@ export class UsersController {
         return this.usersService.getRoles(+id);
     }
 
+    @Post(':userId/add-game/:gameId')
+    async addGame (
+        @Param('userId') userId: string,
+        @Param('gameId') gameId: string,
+    ){
+        return this.usersService.addGame(+userId, +gameId);
+    }
 
+    @Get(':id/games')
+    async getGames (@Param('id') id: string){
+        return this.usersService.getGames(+id);
+    }
 }

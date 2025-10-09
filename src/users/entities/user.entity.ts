@@ -34,6 +34,6 @@ export class User {
     @JoinColumn({ name: 'role_id' })
     role: Role;
 
-    @OneToMany(() => Game, (game) => game.user)
+    @OneToMany(() => Game, (game) => game.user, {eager: true})
     games: Game[];
 }

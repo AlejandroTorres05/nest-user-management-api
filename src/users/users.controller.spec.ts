@@ -13,6 +13,8 @@ describe('UsersController', () => {
                 remove: jest.fn(),
                 assignRole: jest.fn(),
                 getRoles: jest.fn(),
+                addGame: jest.fn(),
+                getGames: jest.fn(),
         };
 
         const mockUser = {
@@ -131,6 +133,54 @@ describe('UsersController', () => {
 
                         expect(mockUsersService.getRoles).toHaveBeenCalledWith(1);
                         expect(result).toEqual(mockUser.role);
+                });
+        });
+
+        describe('addGame', () => {
+                it('should add a game to a user', async () => {
+                        const mockGame = {
+                                id: 1,
+                                name: 'The Legend of Zelda',
+                                platform: 'Nintendo Switch',
+                                digital: true,
+                        };
+                        const updatedUser = {
+                                ...mockUser,
+                                games: [mockGame],
+                        };
+
+                        mockUsersService.addGame.mockResolvedValue(updatedUser);
+
+                        const result = await controller.addGame('1', '1');
+
+                        expect(mockUsersService.addGame).toHaveBeenCalledWith(1, 1);
+                        expect(result).toEqual(updatedUser);
+                });
+        });
+
+        describe('getGames', () => {
+                it('should return the games of a user', async () => {
+                        const mockGames = [
+                                {
+                                        id: 1,
+                                        name: 'The Legend of Zelda',
+                                        platform: 'Nintendo Switch',
+                                        digital: true,
+                                },
+                                {
+                                        id: 2,
+                                        name: 'Super Mario Odyssey',
+                                        platform: 'Nintendo Switch',
+                                        digital: false,
+                                },
+                        ];
+
+                        mockUsersService.getGames.mockResolvedValue(mockGames);
+
+                        const result = await controller.getGames('1');
+
+                        expect(mockUsersService.getGames).toHaveBeenCalledWith(1);
+                        expect(result).toEqual(mockGames);
                 });
         });
 });
