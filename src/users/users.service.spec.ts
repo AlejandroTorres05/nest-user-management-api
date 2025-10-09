@@ -17,6 +17,7 @@ const mockUserRepository = {
 
 const mockRolesService = {
         findByName: jest.fn(),
+        findOne: jest.fn(),
 };
 
 describe('UsersService', () => {
@@ -24,8 +25,10 @@ describe('UsersService', () => {
 
         const mockUser = {
                 id: 1,
-                name: 'John Doe',
+                username: 'johndoe',
                 email: 'john@example.com',
+                passwordHash: 'hashedpassword123',
+                bio: 'Test user bio',
                 roleName: 'admin',
                 role: { id: 1, name: 'admin', description: 'Admin role' },
         };
@@ -56,8 +59,10 @@ describe('UsersService', () => {
         describe('create', () => {
                 it('should create a new user with role', async () => {
                         const createUserDto: CreateUserDto = {
-                                name: 'John Doe',
+                                username: 'johndoe',
                                 email: 'john@example.com',
+                                passwordHash: 'hashedpassword123',
+                                bio: 'Test user bio',
                                 roleName: 'admin',
                         };
 
@@ -77,8 +82,10 @@ describe('UsersService', () => {
 
                 it('should throw error if role not found', async () => {
                         const createUserDto: CreateUserDto = {
-                                name: 'John Doe',
+                                username: 'johndoe',
                                 email: 'john@example.com',
+                                passwordHash: 'hashedpassword123',
+                                bio: 'Test user bio',
                                 roleName: 'invalid',
                         };
 
@@ -113,7 +120,7 @@ describe('UsersService', () => {
 
         describe('update', () => {
                 it('should update a user and return the updated entity', async () => {
-                        const updateUserDto: UpdateUserDto = { name: 'Jane Doe' };
+                        const updateUserDto: UpdateUserDto = { username: 'janedoe', bio: 'Updated bio' };
                         const updatedUser = { ...mockUser, ...updateUserDto };
 
                         mockUserRepository.update.mockResolvedValue({ affected: 1 });
@@ -142,6 +149,56 @@ describe('UsersService', () => {
                         const result = await service.remove(999);
 
                         expect(result).toBeNull();
+                });
+        });
+
+        describe('assignRole', () => {
+                it('should assign a role to a user', async () => {
+                        const userId = 1;
+                        const roleId = 2;
+                        const newRole = { id: 2, name: 'user', description: 'User role' };
+                        const updatedUser = { ...mockUser, role: newRole };
+
+                        mockUserRepository.findOne.mockResolvedValue(mockUser);
+                        mockRolesService.findOne.mockResolvedValue(newRole);
+                        mockUserRepository.save.mockResolvedValue(updatedUser);
+
+                        const result = await service.assignRole(userId, roleId);
+
+                        expect(mockUserRepository.findOne).toHaveBeenCalledWith({ where: { id: userId } });
+                        expect(mockRolesService.findOne).toHaveBeenCalledWith(roleId);
+                        expect(mockUserRepository.save).toHaveBeenCalled();
+                        expect(result).toEqual(updatedUser);
+                });
+
+                it('should throw error if user not found', async () => {
+                        mockUserRepository.findOne.mockResolvedValue(null);
+
+                        await expect(service.assignRole(999, 1)).rejects.toThrow('User not found');
+                });
+
+                it('should throw error if role not found', async () => {
+                        mockUserRepository.findOne.mockResolvedValue(mockUser);
+                        mockRolesService.findOne.mockResolvedValue(null);
+
+                        await expect(service.assignRole(1, 999)).rejects.toThrow('Role not found');
+                });
+        });
+
+        describe('getRoles', () => {
+                it('should return the role of a user', async () => {
+                        mockUserRepository.findOne.mockResolvedValue(mockUser);
+
+                        const result = await service.getRoles(1);
+
+                        expect(mockUserRepository.findOne).toHaveBeenCalledWith({ where: { id: 1 } });
+                        expect(result).toEqual(mockUser.role);
+                });
+
+                it('should throw error if user not found', async () => {
+                        mockUserRepository.findOne.mockResolvedValue(null);
+
+                        await expect(service.getRoles(999)).rejects.toThrow('User not found');
                 });
         });
 });

@@ -29,6 +29,7 @@ describe('RolesService', () => {
         name: 'admin',
         description: 'Administrator role',
         rolePermissions: [],
+        users: []
     };
 
     beforeEach(async () => {
