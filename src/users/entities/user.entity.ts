@@ -1,9 +1,11 @@
+import { Game } from 'src/games/entities/game.entity';
 import { Role } from 'src/roles/entities/role.entity';
 import {
     Entity,
     PrimaryGeneratedColumn,
     Column,
     CreateDateColumn,
+    OneToMany,
     ManyToOne,
     JoinColumn,
 } from 'typeorm';
@@ -31,4 +33,7 @@ export class User {
     @ManyToOne(() => Role, (role) => role.users, { eager: true })
     @JoinColumn({ name: 'role_id' })
     role: Role;
+
+    @OneToMany(() => Game, (game) => game.user)
+    games: Game[];
 }
