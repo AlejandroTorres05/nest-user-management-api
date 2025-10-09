@@ -8,6 +8,6 @@ import { Game } from './entities/game.entity';
 @Module({
   controllers: [GamesController],
   providers: [GamesService],
-  imports: [UsersModule, TypeOrmModule.forFeature([Game])]
+  imports: [TypeOrmModule.forFeature([Game])]
 })
 export class GamesModule {}
