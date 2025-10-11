@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateGameDto } from './dto/create-game.dto';
-import { UpdateGameDto } from './dto/update-game.dto';
+import { UpdateGameDto, UpdateGameStatusDto } from './dto/update-game.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Game } from './entities/game.entity';
 import { Repository } from 'typeorm';
@@ -39,5 +39,15 @@ export class GamesService {
       return {id};
     }
     return null;
+  }
+
+  async updateStatus(id: number, dto: UpdateGameStatusDto) {
+    const game = await this.gameRepository.findOneBy({id});
+    if (!game) {
+      throw new NotFoundException('Game not found');
+    }
+
+    game.state = dto.state;
+    return await this.gameRepository.save(game);
   }
 }

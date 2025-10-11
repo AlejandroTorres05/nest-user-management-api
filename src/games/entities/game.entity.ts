@@ -6,6 +6,7 @@ import {
     ManyToOne,
     JoinColumn,
 } from 'typeorm';
+import { GameStatus } from "../enums";
 
 @Entity('games')
 export class Game {
@@ -21,7 +22,16 @@ export class Game {
     @Column()
     digital: boolean;
 
-    @ManyToOne(() => User, (user) => user.games)
+    @Column({
+        type: 'enum',
+        enum: GameStatus,
+        default: GameStatus.NOT_STARTED,
+    })
+    state: GameStatus;
+
+    @ManyToOne(() => User, (user) => user.games, {
+        onDelete: 'CASCADE',
+    })
     @JoinColumn({name: 'user_id'})
     user: User;
 

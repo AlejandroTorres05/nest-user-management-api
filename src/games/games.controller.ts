@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
 import { GamesService } from './games.service';
 import { CreateGameDto } from './dto/create-game.dto';
-import { UpdateGameDto } from './dto/update-game.dto';
+import { UpdateGameDto, UpdateGameStatusDto } from './dto/update-game.dto';
 
 @Controller('games')
 export class GamesController {
@@ -30,5 +30,13 @@ export class GamesController {
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.gamesService.remove(+id);
+  }
+
+  @Patch(':id/status')
+  updateStatus(
+    @Param('id') id: string,
+    @Body() dto: UpdateGameStatusDto,
+  ){
+    return this.gamesService.updateStatus(+id, dto);
   }
 }

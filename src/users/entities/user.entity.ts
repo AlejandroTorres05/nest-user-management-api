@@ -30,7 +30,11 @@ export class User {
     @CreateDateColumn()
     createdAt: Date;
 
-    @ManyToOne(() => Role, (role) => role.users, { eager: true })
+    @ManyToOne(() => Role, (role) => role.users, {
+        eager: true,
+        onDelete: 'SET NULL',
+        nullable: true,
+    })
     @JoinColumn({ name: 'role_id' })
     role: Role;
 
