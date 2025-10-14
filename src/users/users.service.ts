@@ -6,6 +6,7 @@ import { RolesService } from '../roles/roles.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { GamesService } from 'src/games/games.service';
+import { RoleNotFoundException, UserNotFoundException } from 'src/common/exceptions';
 
 @Injectable()
 export class UsersService {
@@ -19,7 +20,7 @@ export class UsersService {
     async create(createUserDto: CreateUserDto) {
         const role = await this.rolesService.findByName(createUserDto.roleName);
         if (!role) {
-            throw new Error('Role not found');
+            throw new RoleNotFoundException(createUserDto.roleName);
         }
 
         const newUser = this.userRepository.create({
@@ -33,21 +34,28 @@ export class UsersService {
         return this.userRepository.find();
     }
 
-    findOne(id: number) {
-        return this.userRepository.findOne({ where: { id } });
+    async findOne(id: number) {
+        const user = await this.userRepository.findOne({ where: { id } });
+        if (!user) {
+            throw new UserNotFoundException(id);
+        }
+        return user;
     }
 
     async update(id: number, updateUserDto: UpdateUserDto) {
+        const userExist = await this.userRepository.findOne({ where: { id } });
+        if (!userExist) {
+            throw new UserNotFoundException(id);
+        }
         await this.userRepository.update(id, updateUserDto);
         return this.findOne(id);
     }
 
     async remove(id: number) {
         const result = await this.userRepository.delete(id);
-        if (result.affected) {
-            return { id };
+        if (!result.affected || result.affected === 0) {
+            throw new UserNotFoundException(id);
         }
-        return null;
     }
 
     async assignRole (userId: number, roleId: number){
