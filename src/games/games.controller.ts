@@ -1,7 +1,8 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
 import { GamesService } from './games.service';
 import { CreateGameDto } from './dto/create-game.dto';
 import { UpdateGameDto, UpdateGameStatusDto } from './dto/update-game.dto';
+import { FilterGameDto } from './dto/filter-game.dto';
 
 @Controller('games')
 export class GamesController {
@@ -12,8 +13,13 @@ export class GamesController {
     return this.gamesService.create(createGameDto);
   }
 
+  //Query parameters case 
+  //Use examples: GET /games?status=IN_PROGRESS, GET /games?status=COMPLETED
   @Get()
-  findAll() {
+  findAll(@Query() filterDto?: FilterGameDto) {
+    if (filterDto){
+      return this.gamesService.filterByStatus(filterDto);
+    }
     return this.gamesService.findAll();
   }
 

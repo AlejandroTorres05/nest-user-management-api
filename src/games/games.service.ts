@@ -4,6 +4,7 @@ import { UpdateGameDto, UpdateGameStatusDto } from './dto/update-game.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Game } from './entities/game.entity';
 import { Repository } from 'typeorm';
+import { FilterGameDto } from './dto/filter-game.dto';
 
 @Injectable()
 export class GamesService {
@@ -49,5 +50,20 @@ export class GamesService {
 
     game.state = dto.state;
     return await this.gameRepository.save(game);
+  }
+
+  async filterByStatus(filterDto: FilterGameDto){
+    const query = this.gameRepository.createQueryBuilder('game');
+    console.log('Filter DTO recibido:', filterDto);
+
+    const { status } = filterDto;
+
+    if (status) {
+      query.andWhere('game.state = :status', {status})
+    }
+
+    const result = await query.getMany();
+    console.log('Resultado del query:', result);
+    return result;
   }
 }
