@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Get, Param, Patch, Delete, HttpCode, HttpStatus, InternalServerErrorException } from '@nestjs/common';
+import { Body, Controller, Post, Get, Param, Patch, Delete, HttpCode, HttpStatus, InternalServerErrorException, ParseIntPipe } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -21,18 +21,18 @@ export class UsersController {
 
     @Get(':id')
     @HttpCode(HttpStatus.OK)
-    findOne(@Param('id') id: string){
-        return this.usersService.findOne(+id);
+    findOne(@Param('id', ParseIntPipe) id: number){
+        return this.usersService.findOne(id);
     }
 
     @Patch(':id')
     @HttpCode(HttpStatus.OK)
     async update(
-        @Param('id') id: string ,
+        @Param('id', ParseIntPipe) id: number ,
         @Body() updateUserDto: UpdateUserDto
     ){
         try{
-            return this.usersService.update(+id, updateUserDto);
+            return this.usersService.update(id, updateUserDto);
         } catch (error){
             throw new InternalServerErrorException('Failed to update user',{
                 cause: error,
@@ -43,37 +43,37 @@ export class UsersController {
 
     @Delete(':id')
     @HttpCode(HttpStatus.NO_CONTENT)
-    remove(@Param('id') id: string){
-        return this.usersService.remove(+id);
+    remove(@Param('id', ParseIntPipe) id: number){
+        return this.usersService.remove(id);
     }
 
     @Post(':userId/assign-role/:roleId')
     @HttpCode(HttpStatus.OK)
     async assignRole (
-        @Param('userId') userId: string,
-        @Param('roleId') roleId: string
+        @Param('userId', ParseIntPipe) userId: number,
+        @Param('roleId', ParseIntPipe) roleId: number
     ){
-        return this.usersService.assignRole(+userId, +roleId);
+        return this.usersService.assignRole(userId, roleId);
     }
 
     @Get(':id/roles')
     @HttpCode(HttpStatus.OK)
-    async getRoles (@Param('id') id: string){   
-        return this.usersService.getRoles(+id);
+    async getRoles (@Param('id', ParseIntPipe) id: number){   
+        return this.usersService.getRoles(id);
     }
 
     @Post(':userId/add-game/:gameId')
     @HttpCode(HttpStatus.OK)
     async addGame (
-        @Param('userId') userId: string,
-        @Param('gameId') gameId: string,
+        @Param('userId', ParseIntPipe) userId: number,
+        @Param('gameId', ParseIntPipe) gameId: number,
     ){
-        return this.usersService.addGame(+userId, +gameId);
+        return this.usersService.addGame(userId, gameId);
     }
 
     @Get(':id/games')
     @HttpCode(HttpStatus.OK)
-    async getGames (@Param('id') id: string){
-        return await this.usersService.getGames(+id);
+    async getGames (@Param('id', ParseIntPipe) id: number){
+        return await this.usersService.getGames(id);
     }
 }
