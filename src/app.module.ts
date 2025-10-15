@@ -8,6 +8,7 @@ import { AppService } from './app.service';
 import { PermissionsModule } from './permissions/permissions.module';
 import { RolePermissionModule } from './role-permission/role-permission.module';
 import { GamesModule } from './games/games.module';
+import { LoggerModule } from './common/logger/logger.module';
 
 type SupportedDbTypes =
     | 'mysql'
@@ -39,6 +40,7 @@ type SupportedDbTypes =
         PermissionsModule,
         RolePermissionModule,
         GamesModule,
+        LoggerModule,
     ],
     controllers: [AppController],
     providers: [AppService],
