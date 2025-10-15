@@ -7,6 +7,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { GamesService } from 'src/games/games.service';
 import { RoleNotFoundException, UserNotFoundException } from 'src/common/exceptions';
+import { AppLogger } from 'src/common/logger/logger.service';
 
 @Injectable()
 export class UsersService {
@@ -15,11 +16,16 @@ export class UsersService {
         private readonly userRepository: Repository<User>,
         private rolesService: RolesService,
         private gamesservice: GamesService,
+        private readonly logger: AppLogger,
     ) {}
 
     async create(createUserDto: CreateUserDto) {
+        this.logger.debug(`Creating user with email: ${createUserDto.email}`);
         const role = await this.rolesService.findByName(createUserDto.roleName);
         if (!role) {
+            this.logger.debug(
+                `Role not found: ${createUserDto.roleName} while creating user with email: ${createUserDto.email}`,
+            );
             throw new RoleNotFoundException(createUserDto.roleName);
         }
 

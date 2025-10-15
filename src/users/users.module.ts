@@ -5,10 +5,16 @@ import { RolesModule } from 'src/roles/roles.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from './entities/user.entity';
 import { GamesModule } from 'src/games/games.module';
+import { LoggerModule } from 'src/common/logger/logger.module';
 
 @Module({
     controllers: [UsersController],
     providers: [UsersService],
-    imports: [GamesModule, RolesModule, TypeOrmModule.forFeature([User])],
+    imports: [
+        TypeOrmModule.forFeature([User]),
+        GamesModule,
+        RolesModule,
+        LoggerModule
+    ],
 })
 export class UsersModule {}
