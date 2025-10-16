@@ -9,6 +9,7 @@ import { PermissionsModule } from './permissions/permissions.module';
 import { RolePermissionModule } from './role-permission/role-permission.module';
 import { GamesModule } from './games/games.module';
 import { LoggerModule } from './common/logger/logger.module';
+import { CryptoInterceptor } from './common/interceptors/crypto.interceptor';
 
 type SupportedDbTypes =
     | 'mysql'
@@ -43,6 +44,6 @@ type SupportedDbTypes =
         LoggerModule,
     ],
     controllers: [AppController],
-    providers: [AppService],
+    providers: [AppService, CryptoInterceptor],
 })
 export class AppModule {}
